@@ -177,7 +177,9 @@ local function Choose(info)
 		end
 	end
 	current = info
-	last[info.addon] = info
+	if not info.aside then
+		last[info.addon] = info
+	end
 	window.actions.note:SetText("") -- the page's own Refresh writes it
 	local frame = (info.page or CreatePage(info)).frame
 	window.actions:SetShown(info.actions == true)
@@ -196,7 +198,14 @@ end
 -- The page to open: the one named, or else the one of that addon that was open last, or its first.
 local function Find(name, key)
 	local info = name == Options.own.name and Options.own or Pod.GetAddon(name)
-	return key and Options.GetPage(info, key) or last[info] or info.pages[1]
+	local page = key and Options.GetPage(info, key) or last[info]
+	if not page then
+		page = info.pages[1]
+		for i = #info.pages, 1, -1 do
+			page = not info.pages[i].aside and info.pages[i] or page
+		end
+	end
+	return page
 end
 
 function Options.Open(name, key)
@@ -209,6 +218,7 @@ function Options.Open(name, key)
 		Options.Refresh()
 	end
 	window:Show()
+	window:Raise() -- over the other windows of its layer that are open
 end
 
 function Options.Toggle(name, key)

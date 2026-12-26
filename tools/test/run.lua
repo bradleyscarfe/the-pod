@@ -166,6 +166,15 @@ game.click(line("Cancel when price rose").control)
 game.tick(0.5)
 check(db.groups[1].settings.repost == false and not words("Price rose by at least"), "a group's switch isn't saved")
 
+game.click(button("Queue group"))
+check(db.queued == db.groups[1].name, "a group's own button does nothing")
+
+-- A page aside opens by its name alone, and isn't the one the addon opens on.
+open("start")
+check(words("Welcome"), "a page aside doesn't open")
+open()
+check(not words("Welcome"), "an addon opens on a page aside")
+
 open("own")
 check(Example.page:IsVisible() and Example.size[1] > 800 and Example.refreshed, "an addon's own page doesn't show")
 check(words("12 of 36"), "its bottom section doesn't show")

@@ -82,10 +82,12 @@ Example.AddPage({ key = "rows", title = "Restock", icon = "loot", order = 3, set
 } })
 
 local DEFAULTS = { max = 5, repost = true }
+Example.AddPage({ key = "start", title = "Start", aside = true, order = 0, settings = { { type = "heading", label = "Welcome" } } })
 Example.AddPage({ key = "groups", title = "Groups", icon = "columns", order = 4, settings = {
 	{ type = "groupEditor", groups = function() return DB().groups end,
 		create = function(name) local group = { name = name, items = {}, settings = {} }; table.insert(DB().groups, group); return group end,
 		rename = function(group, name) group.name = name end, delete = function(group) Remove(DB().groups, group) end, deleteText = "The items stay in your bags.",
+		actions = { { label = "Queue group", run = function(group) DB().queued = group.name end } },
 		fields = {
 			{ type = "heading", label = "Crafting" },
 			{ type = "number", key = "max", label = "Max restock", hint = "5" },

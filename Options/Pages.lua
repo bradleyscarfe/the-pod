@@ -7,6 +7,7 @@ menu is built from them and knows none by name.
 		icon = "list",                            -- a name in Media/Icons (Widget.SetIcon), or a function(texture) that sets its own
 		refreshOn = { "BAGS_CHANGED" },           -- the addon's messages after which the page shows the values again (optional)
 		changed = function() end,                 -- after any setting of the page was changed (optional)
+		aside = true,                             -- no page of settings: only opens when it is asked for by name (optional)
 		settings = { ... },                       -- in the order they show; or a function that gives them, called when the
 	})                                            --   page is first opened
 

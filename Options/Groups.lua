@@ -7,6 +7,7 @@ that adds one; at the right the chosen group's name, its fields as settings, and
 		create = function(name) end,                 -- returns the group; or nil and what is wrong
 		rename = function(group, name) end, delete = function(group) end,
 		deleteText = "Its items stay in your bags.", -- said when it asks whether to delete one
+		actions = { { label, run = function(group) end, shown = function(group) end }, ... },   -- more buttons beside Rename (optional)
 		fields = { ... },                            -- settings as on a page (Pages.lua) with a key each, but no get or set:
 		get = function(group, key) end,              --   what was typed for a text, number or formula (nil: the hint shows)
 		value = function(group, key) end,            --   what is used, for the others
@@ -110,7 +111,28 @@ function Options.Blocks.groupEditor(column, setting)
 		end)
 	end })
 	rename:SetPoint("RIGHT", delete, "LEFT", -Widget.SPACE.s4, 0)
-	name:SetPoint("RIGHT", rename, "LEFT", -GAP, 0)
+	local buttons = {} -- the addon's own
+	-- From the right, as many as show; the name has what is left.
+	local function PlaceActions()
+		local last = rename
+		for i, action in ipairs(setting.actions or {}) do
+			local button = buttons[i]
+			if not button then
+				button = Widget.Button:New(editor, { label = action.label, onClick = function()
+					action.run(editor.chosen)
+					page.Refresh()
+				end })
+				buttons[i] = button
+			end
+			local shown = editor.chosen ~= nil and (not action.shown or action.shown(editor.chosen))
+			button:SetShown(shown)
+			if shown then
+				button:SetPoint("RIGHT", last, "LEFT", -Widget.SPACE.s4, 0)
+				last = button
+			end
+		end
+		name:SetPoint("RIGHT", last, "LEFT", -GAP, 0)
+	end
 	local empty = Widget.CreateEmpty(editor, rightWidth)
 	empty:SetPoint("TOPLEFT", rightX, 0)
 	empty:SetText("No groups yet", "A group holds items that share their settings.")
@@ -132,6 +154,7 @@ function Options.Blocks.groupEditor(column, setting)
 			part:SetShown(any)
 		end
 		empty:SetShown(not any)
+		PlaceActions()
 		if any then
 			name:SetText(self.chosen.name)
 			if not self.fields then
