@@ -47,8 +47,10 @@ function Pod.ListWithout(callbacks, callback)
 end
 
 function Pod.RunList(callbacks, ...)
-	for _, callback in ipairs(callbacks or {}) do
-		Pod.Run(callback, ...)
+	if callbacks then
+		for _, callback in ipairs(callbacks) do
+			Pod.Run(callback, ...)
+		end
 	end
 end
 

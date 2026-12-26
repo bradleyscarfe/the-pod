@@ -24,7 +24,7 @@ screen, stays where it is dragged, fades in and out, and closes on Escape.
 ]]
 
 local _, Pod = ...
-local ipairs, getmetatable = ipairs, getmetatable
+local getmetatable = getmetatable
 local Widget = Pod.Widget
 local Anim = Pod.Anim
 local COLORS = Widget.COLORS

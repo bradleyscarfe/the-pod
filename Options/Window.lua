@@ -40,10 +40,10 @@ local function FillSettings(page, view, info)
 	page.bar = bar
 	function page.Layout()
 		column:Layout()
-		local last = max(0, column:GetHeight() + (column:GetHeight() > VIEW and Widget.PAD or 0) - VIEW)
-		page.offset = max(0, min(page.offset, last))
+		local furthest = max(0, column:GetHeight() + (column:GetHeight() > VIEW and Widget.PAD or 0) - VIEW)
+		page.offset = max(0, min(page.offset, furthest))
 		column:SetPoint("TOPLEFT", 0, page.offset)
-		bar:Update(page.offset, last, VIEW / max(column:GetHeight(), 1))
+		bar:Update(page.offset, furthest, VIEW / max(column:GetHeight(), 1))
 	end
 	function page.Refresh()
 		column:Refresh()

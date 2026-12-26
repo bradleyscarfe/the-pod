@@ -1,6 +1,6 @@
 # The Pod
 
-What my addons for **World of Warcraft: Forever** share: the look, the windows, the libraries and one options menu. [The Interface Pod](https://github.com/bradleyscarfe/the-interface-pod), [The Quest One](https://github.com/bradleyscarfe/the-quest-pod) and [The Item Pod](https://github.com/bradleyscarfe/the-item-pod) need it. On its own it does nothing but show its options.
+What my addons for **World of Warcraft: Forever** share: the look, the windows, the libraries and one options menu. [The Interface Pod](https://github.com/bradleyscarfe/the-interface-pod), [The Quest Pod](https://github.com/bradleyscarfe/the-quest-pod) and [The Item Pod](https://github.com/bradleyscarfe/the-item-pod) need it. On its own it does nothing but show its options.
 
 > **Made with AI, for fun.** This addon, including its code, artwork and this page, was made with AI.
 
@@ -57,9 +57,9 @@ MyAddon.OpenOptions()
 
 | Folder | |
 | --- | --- |
-| `Core` | Events, joining, the shared settings, the colours and fonts (`Config.lua`), animations |
+| `Core` | Events, joining, the shared settings, the colours and gaps (`Config.lua`), animations |
 | `Lib` | Classes, item and money helpers, queues for slow work, bags |
-| `Widgets` | Windows, lists, tables, buttons, fields, menus, tooltips. Each file says at its top how it is used |
+| `Widgets` | The fonts and sizes (`Widget.lua`), windows, lists, tables, buttons, fields, menus, tooltips. Each file says at its top how it is used |
 | `Options` | The options menu |
 | `Media` | Fonts and pictures. The pictures are white and get their colour in the game |
 

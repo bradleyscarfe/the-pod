@@ -185,9 +185,7 @@ function Queue:Advance()
 	local job = self.jobs[self.index]
 	if not job then
 		return self:Finish()
-	elseif job.state == "pending" then
-		self:Run(job)
-	elseif job.retrying then
+	elseif job.state == "pending" or job.retrying then
 		self:Run(job)
 	end
 end
