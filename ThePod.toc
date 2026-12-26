@@ -22,6 +22,7 @@ Widgets\CheckBox.lua
 Widgets\Switch.lua
 Widgets\Slider.lua
 Widgets\Chips.lua
+Widgets\Tabs.lua
 Widgets\Field.lua
 Widgets\SearchBox.lua
 Widgets\TextBox.lua

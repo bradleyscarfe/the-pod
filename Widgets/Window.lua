@@ -16,6 +16,11 @@ screen, stays where it is dragged, fades in and out, and closes on Escape.
 	window:AddActions()                           -- a bottom section, under a line: the content ends over it
 	window.actions:Add(button, "LEFT")            -- the first at the left, the others beside it on the right, 12 apart
 	window.actions.note:SetText("12 of 36 quests done")
+	window.actions:AddNote(bar)                   -- after the note, 16 from it (a text or a frame), and the next after that
+	window:AddTabs(options, onPick)               -- its pages, in the header before its buttons: window.tabs (Tabs.lua)
+
+	local handle = Widget.CreateHandle(window, onClick, "Show queue")   -- a small tab at a window's right side, 16 under its
+	handle:SetPoint("TOPLEFT", window, "TOPRIGHT", 0, -16)              -- top: what is left of one beside it that is put away
 ]]
 
 local _, Pod = ...
@@ -69,6 +74,15 @@ local function CreateHeader(window, opts)
 	window.title:SetPoint("LEFT", PAD, 0)
 	window.title:SetPoint("RIGHT", last, "LEFT", -PAD, 0)
 	window.title:SetText(opts.title or "")
+	header.last = last
+end
+
+function Window:AddTabs(options, onPick)
+	local tabs = Widget.Tabs:New(self.header, options, onPick, self.header:GetHeight())
+	tabs:SetPoint("RIGHT", self.header.last, "LEFT", -PAD, 0)
+	self.title:SetPoint("RIGHT", tabs, "LEFT", -PAD, 0)
+	self.tabs = tabs
+	return tabs
 end
 
 local function CreateRail(window, width)
@@ -98,6 +112,12 @@ local function AddAction(actions, button, side)
 	return button
 end
 
+local function AddNote(actions, note)
+	note:SetPoint("LEFT", actions.lastNote or actions.note, "RIGHT", PAD, 0)
+	actions.lastNote = note
+	return note
+end
+
 function Window:AddActions()
 	self.content:SetPoint("BOTTOMRIGHT", -(PAD + LINE), Widget.ACTIONS_HEIGHT + LINE)
 	local actions = CreateFrame("Frame", nil, self)
@@ -111,9 +131,20 @@ function Window:AddActions()
 	actions.line:SetPoint("TOPRIGHT", 0, PAD)
 	actions.note = Widget.CreateText(actions, "ThePodFontBody", "LEFT", COLORS.onSurfaceVariant)
 	actions.note:SetPoint("LEFT")
-	actions.Add = AddAction
+	actions.Add, actions.AddNote = AddAction, AddNote
 	self.actions = actions
 	return actions
+end
+
+function Widget.CreateHandle(parent, onClick, tooltip)
+	local handle = CreateFrame("Frame", nil, parent)
+	handle:SetSize(Widget.CONTROL_HEIGHT, Widget.CONTROL_HEIGHT)
+	local fill = Widget.AddRound(handle, "BACKGROUND", 0, Widget.RADIUS.button)
+	Widget.SetRoundCorners(fill, true, true, false)
+	Widget.PaintSlices(fill, COLORS.surface)
+	handle.button = Widget.IconButton:New(handle, "right", onClick, tooltip)
+	handle.button:SetPoint("CENTER")
+	return handle
 end
 
 ---------------------------------------------------------------------------------------------------------------------

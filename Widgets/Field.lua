@@ -5,6 +5,7 @@ SearchBox and a TextBox have it.
 	Widget.AddField(frame)
 	frame.active = true   frame:PaintField()
 	frame.wrong = true    frame:PaintField()     -- a red ring: what was typed can't be used
+	frame.off = true      frame:PaintField()     -- grey: it can't be used now (its words take Widget.OPACITY.off)
 ]]
 
 local _, Pod = ...
@@ -20,6 +21,11 @@ end
 
 local function PaintField(self)
 	local fill = COLORS.surfaceContainerHighest
+	if self.off then
+		fill = Widget.WithAlpha(COLORS.onSurface, Widget.OPACITY.offFill)
+		Widget.FadeColors(self, { fill = fill, ring = Widget.WithAlpha(fill, 0) }, Apply)
+		return
+	end
 	if self.clickable then
 		fill = Widget.Lit(fill, COLORS.onSurface, Widget.StateAmount(self))
 	end

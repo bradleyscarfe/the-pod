@@ -327,6 +327,7 @@ for _, name in ipairs({ "Measure", "Lines" }) do
 	allowed.FontString[name] = true
 end
 allowed.StatusBar.Share = true
+function O:GetNumLines() return #self:Lines() end
 function O:GetStringHeight() local count = #self:Lines(); return count * (self._.size or 12) + (count - 1) * (self._.spacing or 0) end
 O.GetUnboundedStringWidth = function(self) return self:Measure() end
 
