@@ -284,6 +284,23 @@ check(typed == "Hello", "what is typed isn't told")
 message:SetOff(true)
 check(message.holder.off and not message:IsEnabled(), "a field isn't off")
 
+-- Items two side by side, with bigger pictures
+local pairsOfItems = Widget.Items:New(window.content, 402, 2)
+pairsOfItems:SetPoint("TOPLEFT")
+for i = 1, 3 do
+	pairsOfItems:Add({ title = "Item " .. i, picture = 40 }):SetPicture(nil, Widget.QUALITY_COLORS[2])
+end
+pairsOfItems:Layout()
+local one, two, three = unpack(pairsOfItems.items)
+near(at(two).x - at(one).right, 2, "between two items side by side is")
+near(at(one).y - at(three).top, 2, "between two lines of them is")
+near(at(one).high, 56, "an item with a big picture is tall")
+near(pairsOfItems:GetHeight(), 114, "three items in two lines are tall")
+check(one.edge and not one.fill.round[9] and one.fill.round[1] and two.fill.round[9] and three.fill.round[9], "the wrong corners are round")
+three:SetPicture(nil, nil, "buy")
+pairsOfItems:Layout()
+check(three.icon:IsVisible() and not three.picture:IsVisible(), "an icon doesn't take the picture's place")
+
 -- Chips that change, and are asked for more
 local chips = Widget.Chips:New(window.content, { { value = "all", text = "All" } }, function(value) picked = value end)
 chips.onRightClick = function(value) picked = "more " .. value end

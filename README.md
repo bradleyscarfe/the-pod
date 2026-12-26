@@ -1,6 +1,6 @@
 # The Pod
 
-What my addons for **World of Warcraft: Forever** share: the look, the windows, the libraries and one options menu. [The Interface Pod](https://github.com/bradleyscarfe/the-interface-pod), [The Quest One](https://github.com/bradleyscarfe/the-quest-pod) and [The Item One](https://github.com/bradleyscarfe/the-item-pod) need it. On its own it does nothing but show its options.
+What my addons for **World of Warcraft: Forever** share: the look, the windows, the libraries and one options menu. [The Interface Pod](https://github.com/bradleyscarfe/the-interface-pod), [The Quest One](https://github.com/bradleyscarfe/the-quest-pod) and [The Item Pod](https://github.com/bradleyscarfe/the-item-pod) need it. On its own it does nothing but show its options.
 
 > **Made with AI, for fun.** This addon, including its code, artwork and this page, was made with AI.
 

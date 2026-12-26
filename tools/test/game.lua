@@ -117,7 +117,7 @@ local function rect(o, depth)
 	local w, h = (o._.w or 0) * scale, (o._.h or 0) * scale
 	if o._.kind == "FontString" then
 		w = o._.w and o._.w > 0 and w or o:Measure() * scale
-		h = o:GetStringHeight() * scale
+		h = o._.h and o._.h > 0 and h or o:GetStringHeight() * scale
 	end
 	local xs, ys = {}, {}
 	for point, p in pairs(o._.points) do
@@ -281,6 +281,7 @@ end
 function O:SetWordWrap(on) self._.wraps = on end
 function O:SetSpacing(spacing) self._.spacing = spacing end
 function O:SetJustifyH(way) self._.justify = way end
+function O:SetJustifyV(way) self._.upright = way end
 function O:SetText(text)
 	self._.secret = issecretvalue(text)
 	self._.words = open(text) == nil and "" or tostring(open(text))
@@ -311,16 +312,19 @@ function O:Lines()
 	if not self._.wraps or not wide or wide == 0 then
 		return { words }
 	end
-	local lines, line = {}, ""
-	for word in words:gmatch("%S+") do
-		local longer = line == "" and word or line .. " " .. word
-		if line ~= "" and self:Measure(longer) > wide then
-			lines[#lines + 1], line = line, word
-		else
-			line = longer
+	local lines = {}
+	for part in (words .. "\n"):gmatch("(.-)\n") do
+		local line = ""
+		for word in part:gmatch("%S+") do
+			local longer = line == "" and word or line .. " " .. word
+			if line ~= "" and self:Measure(longer) > wide then
+				lines[#lines + 1], line = line, word
+			else
+				line = longer
+			end
 		end
+		lines[#lines + 1] = line
 	end
-	lines[#lines + 1] = line
 	return lines
 end
 for _, name in ipairs({ "Measure", "Lines" }) do
