@@ -59,11 +59,8 @@ local function SetItem(line, entry)
 	if item and not name then
 		Util.RequestItem(item)
 	end
-	line:SetPicture(entry.texture or texture)
-	line.tint = Widget.QUALITY_COLORS[entry.quality or quality or 1]
-	if not item then
-		line.tint = nil
-	end
+	line.tint = item and Widget.QUALITY_COLORS[entry.quality or quality or 1] or nil
+	line:SetPicture(entry.texture or texture, line.tint, entry.icon)
 	line:SetWords(entry.name or name or tostring(item or ""))
 end
 
@@ -114,7 +111,7 @@ function Blocks.itemList(column, setting)
 		end)
 		block.problem = Widget.CreateText(block, "ThePodFontSmall", "LEFT", Widget.COLORS.error)
 	end
-	local card = Widget.Items:New(block, column.width)
+	local card = Widget.Items:New(block, column.width, setting.columns)
 	block.card = card
 	local function Make()
 		local holder
@@ -123,7 +120,7 @@ function Blocks.itemList(column, setting)
 			setting.remove(entry.itemId or entry.itemKey)
 			column.page.Refresh()
 		end)
-		holder.line = card:Add({ title = "", picture = true, control = holder })
+		holder.line = card:Add({ title = "", picture = setting.pictures or true, control = holder })
 		WatchHover(holder.line)
 	end
 	block.Refresh = function()
@@ -207,7 +204,7 @@ function Blocks.itemRows(column, setting)
 
 	local function AskRemove(group)
 		local remove = group.remove
-		Widget.Ask({ title = remove.title, text = remove.text, action = remove.label, onAccept = function()
+		Widget.Ask({ title = remove.title, text = remove.text, action = remove.label, danger = true, onAccept = function()
 			remove.run()
 			column.page.Refresh()
 		end })
@@ -236,7 +233,7 @@ function Blocks.itemRows(column, setting)
 			end
 			holder.number = Widget.TextBox:New(holder, { width = NUMBER_WIDTH, hint = "0", kind = "number", onCommit = Commit })
 			holder.money = Widget.TextBox:New(holder, { width = MONEY_WIDTH, hint = "0g 0s 0c", kind = "money", onCommit = Commit })
-			line = card:Add({ title = "", picture = true, control = holder })
+			line = card:Add({ title = "", picture = setting.pictures or true, control = holder })
 			for _, field in ipairs({ holder.number, holder.money }) do
 				field.holder:SetPoint("RIGHT", holder.remove, "LEFT", -GAP, 0)
 				field.onProblem = function(problem)

@@ -14,6 +14,7 @@ With options it does the rest itself, and shows the one that is chosen:
 	dropdown:SetValue("always")   dropdown.value
 	-- menuParent: for a dropdown in something that cuts off what sticks out: the frame its menu is in instead
 	-- action = { text = "Add character…", onClick = fn }: a last line, for something else
+	dropdown:SetEnabled(false)                          -- there is nothing to choose now: grey
 ]]
 
 local _, Pod = ...
@@ -40,11 +41,19 @@ local function OptionItems(self)
 	return items
 end
 
+local function Paint(self)
+	self.off = not self:IsEnabled()
+	for _, part in ipairs({ self.label, self.note, self.chevron }) do
+		part:SetAlpha(self.off and Widget.OPACITY.off or 1)
+	end
+	self:PaintField()
+end
+
 function Dropdown:Init(opts)
 	self.opts = opts
 	self:SetSize(opts.width, Widget.CONTROL_HEIGHT)
 	Widget.AddField(self)
-	self.clickable, self.Paint = true, self.PaintField
+	self.clickable, self.Paint = true, Paint
 	self.chevron = Widget.CreateIcon(self, "down")
 	self.chevron:SetPoint("RIGHT", -PAD, 0)
 	self.label = Widget.CreateText(self)

@@ -12,12 +12,15 @@ them if you like, and perhaps an icon at the left and a control or a few words a
 	item:SetWrong("Enter a number")            -- in red, in the place of the note; nil takes it away. Then items:Layout()
 	item.selected = true   item:Paint()
 	items:Layout()                             -- after showing, hiding or changing some: places them, and sets the height
+	Widget.Items:New(parent, width, 2)         -- two side by side, still one card
+	items:Add({ picture = 40, title = ... })   -- a picture this big, in a frame: item:SetPicture(texture, color) colours that
+	item:SetPicture(nil, nil, "buy")           -- an icon in its place, without a frame
 
 What stands over a list: Widget.CreateTitle(parent), title:SetText("Rares", "3"): its name and a small note, 8 above.
 ]]
 
 local _, Pod = ...
-local ipairs, max = ipairs, math.max
+local ipairs, floor, max = ipairs, math.floor, math.max
 local Widget = Pod.Widget
 local COLORS = Widget.COLORS
 local Items = Widget.Register("Items")
@@ -48,9 +51,23 @@ local function SetWrong(item, wrong)
 	item:SetWords(item.title:GetText(), item.words.note)
 end
 
-local function SetPicture(item, texture)
+local function SetPicture(item, texture, color, icon)
 	item.picture:SetTexture(texture or Widget.QUESTION_MARK)
 	Widget.CropIcon(item.picture)
+	item.picture:SetShown(not icon)
+	if icon and not item.icon then
+		item.icon = Widget.CreateIcon(item)
+		item.icon:SetPoint("CENTER", item.picture)
+	end
+	if item.icon then
+		item.icon:SetShown(icon ~= nil)
+		if icon then
+			Widget.SetIcon(item.icon, icon)
+		end
+	end
+	if item.edge then
+		Widget.PaintSlices(item.edge, not icon and (color or COLORS.outlineVariant) or COLORS.clear)
+	end
 end
 
 local function SetEnd(item, text, loud)
@@ -59,14 +76,16 @@ local function SetEnd(item, text, loud)
 	item:PaintContent(Widget.RowColors(item))
 end
 
-function Items:Init(width)
+function Items:Init(width, columns)
 	self:SetSize(width, 1)
-	self.items = {}
+	self.items, self.columns = {}, columns or 1
+	self.itemWidth = floor((width - (self.columns - 1) * BETWEEN) / self.columns)
 end
 
 function Items:Add(opts)
 	local item = CreateFrame("Button", nil, self)
-	item:SetWidth(self:GetWidth())
+	local width = self.itemWidth
+	item:SetWidth(width)
 	local x, right = PAD, PAD
 	if opts.icon then
 		local size = opts.large and Widget.LARGE_ICON_SIZE or Widget.ICON_SIZE
@@ -80,9 +99,14 @@ function Items:Add(opts)
 	end
 	if opts.picture then
 		item.picture = Widget.CreateTexture(item, "ARTWORK")
-		item.picture:SetSize(PICTURE, PICTURE)
+		local size = opts.picture == true and PICTURE or opts.picture
+		if size ~= PICTURE then
+			item.edge = Widget.CreateOutline(item, "ARTWORK", 3, item.picture, Widget.RADIUS.menu)
+			Widget.PaintSlices(item.edge, COLORS.outlineVariant)
+		end
 		item.picture:SetPoint("LEFT", x, 0)
-		x = x + PICTURE + GAP
+		item.picture:SetSize(size, size)
+		x = x + size + GAP
 	end
 	if opts.control then
 		opts.control:SetParent(item)
@@ -94,21 +118,28 @@ function Items:Add(opts)
 	item.side:SetPoint("RIGHT", -right, 0)
 	item.words = CreateFrame("Frame", nil, item)
 	item.words:SetPoint(opts.large and "TOPLEFT" or "LEFT", x, opts.large and -PAD_Y or 0)
-	item.words:SetWidth(self:GetWidth() - x - right)
+	item.words:SetWidth(width - x - right)
 	item.title = Widget.CreateText(item)
 	item.title:SetPoint("TOPLEFT", item.words, "TOPLEFT", 0, -3)
 	if opts.control or opts.picture then
-		item.title:SetWidth(self:GetWidth() - x - right) -- cut off before what stands at the right
+		item.title:SetWidth(width - x - right) -- cut off before what stands at the right
 	end
 	item.note = Widget.Wrap(Widget.CreateText(item, "ThePodFontSmall"), "ThePodFontSmall")
 	item.note:SetPoint("TOPLEFT", item.words, "TOPLEFT", 0, -(LINE + 2))
-	item.note:SetWidth(self:GetWidth() - x - right)
+	item.note:SetWidth(width - x - right)
 	item.least = opts.control and CONTROL or 0
 	item.SetWords, item.SetWrong, item.SetEnd, item.SetPicture, item.PaintContent = SetWords, SetWrong, SetEnd, SetPicture, PaintContent
 	Widget.MakeRow(item, opts.onClick)
 	item:SetWords(opts.title, opts.note)
 	self.items[#self.items + 1] = item
 	return item
+end
+
+-- One of several side by side: what touches another is square, only the corners of the whole card are round.
+local function PlaceBeside(self, item, i, count, y)
+	local column, left = (i - 1) % self.columns, count - i
+	item:SetPoint("TOPLEFT", column * (self.itemWidth + BETWEEN), -y)
+	Widget.SetRoundCorners(item.fill, i <= self.columns, left < self.columns, column == 0, column == self.columns - 1 or left == 0)
 end
 
 function Items:Layout()
@@ -122,11 +153,18 @@ function Items:Layout()
 		local note = item.note:GetText()
 		local words = LINE + (note and note ~= "" and Widget.TextHeight(item.note) or 0)
 		item.words:SetHeight(words)
-		item:SetHeight(max(words + 2 * PAD_Y, item.least))
+		local picture = item.edge and item.picture:IsShown() and item.picture:GetHeight() or 0
+		item:SetHeight(max(words + 2 * PAD_Y, picture + 2 * PAD_Y, item.least))
 		item:ClearAllPoints()
-		item:SetPoint("TOPLEFT", 0, -y)
-		item:SetEnds(i == 1, i == #shown)
-		y = y + item:GetHeight() + BETWEEN
+		if self.columns > 1 then
+			PlaceBeside(self, item, i, #shown, y)
+		else
+			item:SetPoint("TOPLEFT", 0, -y)
+			item:SetEnds(i == 1, i == #shown)
+		end
+		if i % self.columns == 0 or i == #shown then
+			y = y + item:GetHeight() + BETWEEN
+		end
 	end
 	self:SetHeight(max(1, y - BETWEEN))
 end

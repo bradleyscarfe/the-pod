@@ -8,6 +8,8 @@ Menu: what opens under a button or a field: lines of 32 in a thin outline, close
 		{ separator = true },
 		{ text = "All zones", selected = true, onClick = ... },      -- the chosen one, with a check at its end
 		{ text = "Kalimdor", items = function() return { ... } end },   -- opens these in a second column beside it
+		{ text = "Rename", icon = "pencil", onClick = ... },         -- an icon before it
+		{ text = "Anna", note = "Banker", onClick = ... },           -- a quiet word at its end
 	})
 	menu:Open(anchor, "BOTTOMRIGHT")   -- under the anchor, its right edges lined up ("BOTTOMLEFT": the left ones)
 	menu:Toggle(anchor, side, items)   -- the same, or closes it when it is open from that anchor
@@ -17,7 +19,7 @@ lines than this scrolls. An item with a check box changes its own `check` and is
 ]]
 
 local _, Pod = ...
-local ipairs, max, min, type = ipairs, math.max, math.min, type
+local ipairs, ceil, max, min, type = ipairs, math.ceil, math.max, math.min, type
 local Widget = Pod.Widget
 local COLORS = Widget.COLORS
 local Menu = Widget.Register("Menu")
@@ -36,6 +38,12 @@ local function ApplyItem(item, colors)
 	Widget.PaintSlices(item.fill, colors.fill)
 	Widget.SetTextColor(item.text, colors.content)
 	Widget.SetColor(item.mark, colors.mark)
+	if item.icon then
+		Widget.SetColor(item.icon, colors.mark)
+	end
+	if item.note then
+		Widget.SetTextColor(item.note, colors.mark)
+	end
 end
 
 local function PaintItem(item)
@@ -108,10 +116,27 @@ local function FillItem(item, info)
 	if info.check ~= nil then
 		x = x + CHECK + WORD_GAP
 	end
+	if info.icon then
+		item.icon = item.icon or Widget.CreateIcon(item)
+		item.icon:SetPoint("LEFT", x, 0)
+		Widget.SetIcon(item.icon, info.icon)
+		x = x + Widget.ICON_SIZE + WORD_GAP
+	end
+	if item.icon then
+		item.icon:SetShown(info.icon ~= nil)
+	end
 	item.mark:SetShown(info.selected or info.items ~= nil)
 	if info.selected or info.items then
 		Widget.SetIcon(item.mark, info.items and "right" or "check")
 		right = right + Widget.ICON_SIZE + WORD_GAP
+	end
+	if info.note then
+		item.note = item.note or Widget.CreateText(item, nil, "RIGHT")
+		item.note:SetPoint("RIGHT", -right, 0)
+	end
+	if item.note then
+		item.note:SetText(info.note or "")
+		right = right + (info.note and ceil(item.note:GetStringWidth()) + WORD_GAP or 0)
 	end
 	item.text:SetFontObject(info.title and "ThePodFontLabel" or "ThePodFontBody")
 	item.text:SetPoint("LEFT", x, 0)

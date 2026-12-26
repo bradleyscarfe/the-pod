@@ -56,6 +56,11 @@ for n, o in ipairs(game.made) do
 					for i, line in ipairs(lines) do
 						lines[i] = escape(line)
 					end
+					local tall = s.kind == "FontString" and o:GetStringHeight() * game.scaleOf(o) or h
+					if h > tall + 0.5 then -- a box taller than its words: they are in its middle, or at its top
+						style = style .. ("transform:translateY(%.2fpx);"):format(s.upright == "TOP" and 0 or (h - tall) / 2)
+						h = tall
+					end
 					html[#html + 1] = ('<div style="%s%swhite-space:nowrap;margin:-3px 0;padding:3px 0;font:%.1fpx/%.1fpx \'%s\';color:%s;text-align:%s;%s">%s</div>'):format(style, s.w and s.w > 0 and "overflow:hidden;text-overflow:ellipsis;" or "", size, h / #lines, s.file or "Roboto-Regular.ttf",
 						rgba(tint), (s.justify or s.kind == "EditBox" and "LEFT" or "CENTER"):lower(), s.flags == "OUTLINE" and "text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000" or "", table.concat(lines, "<br>"))
 				end

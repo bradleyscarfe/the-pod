@@ -31,9 +31,12 @@ SOURCES = {
     "list": 0xE896, "route": 0xEACD, "types": 0xF05B, "automation": 0xEA0B, "explore": 0xE87A, "map": 0xE55B,
     "level": 0xEACF, "dungeon": "portcullis", "talk": 0xE625, "accept": 0xF22F, "turnin": 0xEB8B, "kill": 0xF889,
     "loot": 0xF3EE, "use": 0xEBB9, "flag": 0xF5E2, "fly": 0xE539, "boat": 0xE502, "zeppelin": "zeppelin", "tram": 0xE570,
-    "goto": 0xF1DB, "buy": 0xF041, "destroy": 0xE92E, "rare": 0xF89A,
+    "goto": 0xF1DB, "buy": 0xF041, "destroy": 0xE92E, "rare": 0xF89A, "mail": 0xE159, "sort": 0xE28D, "refresh": 0xE5D5,
+    "sparkles": 0xE65F, "swap": 0xE8D4, "gavel": 0xE90E, "grid": 0xE9B0, "shop": 0xEA12, "forbid": 0xF08C, "pencil": 0xF097,
+    "backpack": 0xF19C, "bag": 0xF1CC, "restock": 0xF5A5, "anvil": "anvil", "bags": "bags",
 }
 CELL, EDGE = 64, 2  # a cell of the icon sheets, and what stays clear round an icon
+SHEET_ROWS = 16  # as tall as ICONS_HEIGHT in Widget.lua
 
 
 def names(block):
@@ -71,15 +74,15 @@ def icon(font, name, size):
 
 small, large = names("ICON_NAMES"), names("LARGE_NAMES")
 ROWS = -(-len(small) // 8)
-assert ROWS + 2 * -(-len(large) // 4) <= 8, "the icons need a bigger sheet: here and ICONS_SIZE in Widget.lua"
+assert ROWS + 2 * -(-len(large) // 4) <= SHEET_ROWS, "the icons need a bigger sheet: here and ICONS_HEIGHT in Widget.lua"
 for picture, grade in (("Icons", -25), ("IconsLight", 0)):
-    sheet = Image.new("L", (8 * CELL, 8 * CELL), 0)
+    sheet = Image.new("L", (8 * CELL, SHEET_ROWS * CELL), 0)
     font = symbols(grade, 20)
     for i, name in enumerate(small):
         sheet.paste(icon(font, name, CELL - 2 * EDGE), (i % 8 * CELL + EDGE, i // 8 * CELL + EDGE))
     font = symbols(grade, 40)
     for i, name in enumerate(large):  # from the bottom up, so that new small ones have room
-        sheet.paste(icon(font, name, 2 * CELL - 4 * EDGE), (i % 4 * 2 * CELL + 2 * EDGE, (6 - i // 4 * 2) * CELL + 2 * EDGE))
+        sheet.paste(icon(font, name, 2 * CELL - 4 * EDGE), (i % 4 * 2 * CELL + 2 * EDGE, (SHEET_ROWS - 2 - i // 4 * 2) * CELL + 2 * EDGE))
     save(picture, sheet)
 
 # The corners: a cell of 64 for each radius, filled ones above, outlines under them. The shape runs on past the corner, so

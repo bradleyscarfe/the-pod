@@ -31,8 +31,9 @@ The types:
 and for lists, each with a heading of its own that folds:
 
 	itemList  get() returns { { itemId or itemKey, name, texture, quality }, ... }; remove(itemId or itemKey): an X on each;
-	          add(text) (optional): a field over them that takes an item; it returns what is wrong, or nil
-	itemRows  items with a value each, in groups: get() returns { { key, title, note, rows = { { itemKey or texture and name,
+	          add(text) (optional): a field over them that takes an item; it returns what is wrong, or nil. columns = 2
+	          (optional): two side by side
+	itemRows  items with a value each, in groups: get() returns { { key, title, note, rows = { { itemKey or texture (or icon) and name,
 	          value, money = true, set = function(value) end, remove = function() end } },
 	          remove = { title, text, label, run } } } (the group's own X, which asks first). Over them a field, a number and
 	          choices(), for add(text, choice, number). newChoice = { label, title, placeholder, add = function(text) end }: a
@@ -40,6 +41,8 @@ and for lists, each with a heading of its own that folds:
 	namedTexts   get() returns { { name, text } }; add(name, text), set(name, text): what is wrong, or nil; remove(name);
 	          hint
 	groupEditor  named groups at the left, the chosen one's fields and items at the right: Groups.lua
+
+The items of these lists have a small picture; pictures = 40: a bigger one, with an edge in the colour of the item's quality.
 
 A page can also be drawn by the addon itself. It gets a frame, how big it is, and with actions = true the window's bottom
 section (Window.lua: AddActions):

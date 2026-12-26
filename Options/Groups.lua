@@ -12,7 +12,8 @@ that adds one; at the right the chosen group's name, its fields as settings, and
 		get = function(group, key) end,              --   what was typed for a text, number or formula (nil: the hint shows)
 		value = function(group, key) end,            --   what is used, for the others
 		set = function(group, key, value) end,       --   a field's shown and changed get the group too
-		items = function(group) end, addItem = function(group, text) end, removeItem = function(group, itemKey) end }
+		items = function(group) end, addItem = function(group, text) end, removeItem = function(group, itemKey) end,
+		columns = 2, pictures = 40 }                 -- of its items, as an itemList has them (optional)
 ]]
 
 local _, Pod = ...
@@ -36,7 +37,7 @@ local function MakeSettings(setting, editor)
 		own.shown = field.shown and function() return field.shown(editor.chosen) end
 		settings[i] = own
 	end
-	settings[#settings + 1] = { type = "itemList", label = "Items", get = function() return setting.items(editor.chosen) end,
+	settings[#settings + 1] = { type = "itemList", label = "Items", columns = setting.columns, pictures = setting.pictures, get = function() return setting.items(editor.chosen) end,
 		add = function(text) return setting.addItem(editor.chosen, text) end,
 		remove = function(itemKey) setting.removeItem(editor.chosen, itemKey) end }
 	return settings
@@ -97,7 +98,7 @@ function Options.Blocks.groupEditor(column, setting)
 	local name = Widget.CreateText(editor, "ThePodFontTitle")
 	name:SetPoint("LEFT", editor, "TOPLEFT", rightX, -Widget.CONTROL_HEIGHT / 2)
 	local delete = Widget.Button:New(editor, { label = "Delete", onClick = function()
-		Widget.Ask({ title = "Delete the group?", text = editor.chosen.name.." and its settings are deleted. "..(setting.deleteText or ""), action = "Delete",
+		Widget.Ask({ title = "Delete the group?", text = editor.chosen.name.." and its settings are deleted. "..(setting.deleteText or ""), action = "Delete", danger = true,
 			onAccept = function()
 				setting.delete(editor.chosen)
 				page.Refresh()

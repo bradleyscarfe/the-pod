@@ -6,7 +6,7 @@ mouse and while it is pressed, grey when it is off.
 	local button = Widget.Button:New(parent, { label = "Next", icon = "right", kind = "filled", onClick = fn })
 	button:SetLabel("Done")
 
-kind: "filled" or nil (text).
+kind: "filled" or nil (text). danger = true: red instead of gold, for what loses something; button:SetDanger(on) changes it.
 A text button's label is 12 in from its edge: line up the label with what is over it, not the button (Widget.BUTTON_PAD).
 ]]
 
@@ -30,8 +30,9 @@ end
 
 function Button:Paint()
 	local filled = self.kind == "filled"
-	local content = filled and COLORS.onPrimary or COLORS.primary
-	local fill = filled and COLORS.primary or Widget.WithAlpha(content, 0)
+	local main = self.danger and COLORS.error or COLORS.primary
+	local content = filled and (self.danger and COLORS.onError or COLORS.onPrimary) or main
+	local fill = filled and main or Widget.WithAlpha(content, 0)
 	if not self:IsEnabled() then
 		content = Widget.WithAlpha(COLORS.onSurface, Widget.OPACITY.off)
 		fill = Widget.WithAlpha(COLORS.onSurface, filled and Widget.OPACITY.offFill or 0)
@@ -43,7 +44,7 @@ end
 
 function Button:Init(opts)
 	self:SetHeight(Widget.CONTROL_HEIGHT)
-	self.kind = opts.kind
+	self.kind, self.danger = opts.kind, opts.danger
 	self.fill = Widget.AddRound(self, "BACKGROUND", 0, Widget.RADIUS.button)
 	self.label = Widget.CreateText(self, "ThePodFontLabel")
 	if opts.icon then
@@ -54,6 +55,11 @@ function Button:Init(opts)
 	self:SetLabel(opts.label)
 	self:SetScript("OnClick", opts.onClick)
 	Widget.PaintOnStateChange(self)
+	self:Paint()
+end
+
+function Button:SetDanger(danger)
+	self.danger = danger
 	self:Paint()
 end
 

@@ -11,15 +11,24 @@ builds on it.
 		top = 32,           -- room kept over them
 		under = 16,         -- room under the last one, once scrolled to the end
 		headings = true,    -- some entries are headings (below)
+		overItems = true,   -- the headings line up with items of 16 in (Fold.lua)
+		groupGap = 16,      -- between one group and the next one's heading; 8 when nil
+		onHeading = function(heading, entry) ... end,   -- each time a heading shows another entry (heading.entry)
 		step = 3,           -- entries one turn of the mouse wheel scrolls
+		leastRow = 44,      -- when some entries are lower than rowHeight: the lowest, with the gap over it
 	})
 	list:SetEntries(entries, "Nothing here", "A hint")   list.offset = 0   list:Update()
+	list:SetEntries(entries, "Nothing here", "A hint", "mail")   -- and an icon over it, with the hint in the small font
+	list:SetRoom(300)                                            -- another height for the whole list
 
 With no entries it says so (the title and the hint given to SetEntries).
 
+An entry can have a height of its own (entry.height) and its own gap over it (entry.gap).
+
 Entries are plain tables, in order. A heading is { header = true, key = "log", title = "In your quest log", note = "3" }: a
 click folds the entries under it (list.collapsed[key], or the title when it has no key). They fade, and what is under them
-slides up. Each group is a card: round at its top and its bottom, 8 from the next.
+slides up. Each group is a card: round at its top and its bottom, 8 from the next. value = "12s 4c": what the group comes
+to, at the right of its heading.
 ]]
 
 local _, Pod = ...
@@ -58,9 +67,27 @@ local function OnHeadingClick(heading)
 end
 
 local function CreateHeading(list)
-	local heading = Widget.CreateFold(list.body, OnHeadingClick)
+	local heading = Widget.CreateFold(list.body, OnHeadingClick, list.opts.overItems)
 	heading.list = list
 	return heading
+end
+
+-- As many of a kind as can show at once in the list's room, each `least` tall at least.
+local function Fill(list, frames, least, create)
+	for i = #frames + 1, ceil(list.room / least) + 1 do
+		local frame = create(list, i)
+		frame:SetWidth(list.opts.width)
+		frame:Hide()
+		frames[i] = frame
+	end
+end
+
+local function CreateRow(list, i)
+	local row = CreateFrame("Button", nil, list.body)
+	row:SetHeight(list.opts.rowHeight)
+	row:SetWidth(list.opts.width)
+	list.opts.createRow(row, i)
+	return row
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -76,21 +103,8 @@ function List:Init(opts)
 	self.body:SetPoint("TOPLEFT", 0, -(opts.top or 0))
 	self.body:SetSize(opts.width, self.room)
 	self.body:SetClipsChildren(true)
-	-- as many lines, and headings, as can show at once
 	self.rows, self.headings = {}, {}
-	for i = 1, ceil(self.room / (opts.rowHeight + self.rowGap)) + 1 do
-		local row = CreateFrame("Button", nil, self.body)
-		row:SetHeight(opts.rowHeight)
-		row:SetWidth(opts.width)
-		opts.createRow(row, i)
-		row:Hide()
-		self.rows[i] = row
-	end
-	for i = 1, opts.headings and ceil(self.room / HEADING) + 1 or 0 do
-		self.headings[i] = CreateHeading(self)
-		self.headings[i]:SetWidth(opts.width)
-		self.headings[i]:Hide()
-	end
+	self:FillRoom()
 	self.empty = Widget.CreateEmpty(self, opts.width)
 	self.empty:SetPoint("TOP", self.body, "TOP")
 	self.bar = Widget.CreateScrollBar(self.body, nil, self)
@@ -101,13 +115,32 @@ function List:Init(opts)
 	end)
 end
 
+function List:FillRoom()
+	Fill(self, self.rows, self.opts.leastRow or self.opts.rowHeight + self.rowGap, CreateRow)
+	if self.opts.headings then
+		Fill(self, self.headings, HEADING, CreateHeading)
+	end
+end
+
+function List:SetRoom(height)
+	if height == self:GetHeight() then
+		return
+	end
+	self.room = height - (self.opts.top or 0)
+	self:SetHeight(height)
+	self.body:SetHeight(self.room)
+	self:FillRoom()
+	self.offset = min(self.offset, self:MaxOffset())
+	self:Update()
+end
+
 -- The space above an entry (prev: the entry above it, nil for the top one).
 local function Gap(list, entry, prev)
-	return not prev and 0 or entry.header and GROUP_GAP or prev.header and HEADING_GAP or list.rowGap
+	return not prev and 0 or entry.gap or entry.header and (list.opts.groupGap or GROUP_GAP) or prev.header and HEADING_GAP or list.rowGap
 end
 
 local function Height(list, entry)
-	return entry.header and HEADING or list.opts.rowHeight
+	return entry.header and HEADING or entry.height or list.opts.rowHeight
 end
 
 -- The entries not hidden under a folded heading, in order.
@@ -148,12 +181,12 @@ function List:MaxOffset()
 	return 0
 end
 
-function List:SetEntries(entries, emptyText, emptyNote)
+function List:SetEntries(entries, emptyText, emptyNote, emptyIcon)
 	self.entries = entries
 	Unfolded(self)
 	self.offset = min(self.offset, self:MaxOffset())
 	if emptyText then
-		self.empty:SetText(emptyText, emptyNote)
+		self.empty:SetText(emptyText, emptyNote, emptyIcon)
 	end
 	self.empty:SetShown(#entries == 0)
 	self:Update()
@@ -207,9 +240,12 @@ function List:Update()
 			headingCount = headingCount + 1
 			frame = self.headings[headingCount]
 			frame.entry = entry
-			frame:SetText(entry.title, entry.note)
+			frame:SetText(entry.title, entry.note, entry.value)
 			frame:SetOpen(not self.collapsed[FoldKey(entry)])
 			Widget.SetRoundCorners(frame.fill, true, alone)
+			if opts.onHeading then
+				opts.onHeading(frame, entry)
+			end
 		elseif not hidden and self.rows[rowCount + 1] then
 			rowCount = rowCount + 1
 			frame = self.rows[rowCount]
@@ -217,6 +253,7 @@ function List:Update()
 				Widget.ForgetColors(frame)
 			end
 			frame.entry = entry
+			frame:SetHeight(height)
 			opts.updateRow(frame, entry)
 			if frame.SetEnds then
 				frame:SetEnds(i == 1, alone)
@@ -245,18 +282,31 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 
 local EMPTY_HEIGHT, EMPTY_WIDTH, EMPTY_GAP = 240, 400, Widget.SPACE.s4
+local EMPTY_ICON_GAP = Widget.SPACE.s12
 
-local function SetEmpty(empty, title, note)
+-- icon (optional): over the title, and the note in the small font.
+local function SetEmpty(empty, title, note, icon)
+	local font = icon and "ThePodFontSmall" or "ThePodFontBody"
 	empty.title:SetText(title or "")
+	empty.note:SetFontObject(font)
+	Widget.SetTextColor(empty.note, COLORS.onSurfaceVariant)
+	Widget.Wrap(empty.note, font)
 	empty.note:SetText(note or "")
-	local words = 24 + EMPTY_GAP + Widget.TextHeight(empty.note)
+	local over = icon and Widget.LARGE_ICON_SIZE + EMPTY_ICON_GAP or 0
+	local y = (EMPTY_HEIGHT - over - 24 - EMPTY_GAP - Widget.TextHeight(empty.note)) / 2
+	empty.icon:SetShown(icon ~= nil)
+	if icon then
+		Widget.SetIcon(empty.icon, icon, true)
+		empty.icon:SetPoint("TOP", 0, -y)
+	end
 	empty.title:ClearAllPoints()
-	empty.title:SetPoint("TOP", 0, -((EMPTY_HEIGHT - words) / 2 + 4))
+	empty.title:SetPoint("TOP", 0, -(y + over + 4))
 end
 
 function Widget.CreateEmpty(parent, width)
 	local empty = CreateFrame("Frame", nil, parent)
 	empty:SetSize(width, EMPTY_HEIGHT)
+	empty.icon = Widget.CreateIcon(empty, nil, Widget.LARGE_ICON_SIZE)
 	empty.title = Widget.CreateText(empty, "ThePodFontTitle", "CENTER")
 	empty.note = Widget.Wrap(Widget.CreateText(empty, "ThePodFontBody", "CENTER", COLORS.onSurfaceVariant), "ThePodFontBody")
 	empty.note:SetWidth(min(width - 2 * Widget.PAD, EMPTY_WIDTH))

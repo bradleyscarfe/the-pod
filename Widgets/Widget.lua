@@ -35,25 +35,29 @@ Widget.WHITE = MEDIA.."White" -- a plain white square: tinted, it is any flat co
 Widget.DISC = MEDIA.."Disc"
 Widget.QUESTION_MARK = "Interface\\Icons\\INV_Misc_QuestionMark"
 
--- Media/Icons.tga, and IconsLight.tga for the light colours: cells of 64, 8 to a row, in the order of these names. A new
--- icon goes at the end, and into SOURCES in make_look.py. The large ones, for 40, take four cells each, from the bottom up.
+-- Media/Icons.tga, and IconsLight.tga for the light colours: cells of 64, 8 to a row and 16 rows, in the order of these
+-- names. A new icon goes at the end, and into SOURCES in make_look.py. The large ones, for 40, take four cells each, from
+-- the bottom up.
 -- Widget.SetIcon(texture, "map") shows one; tint it with Widget.SetColor.
 local ICON_NAMES = [[
 	general close plus skip replan search columns check
 	up down left right list route types automation
 	explore map level dungeon talk accept turnin kill
 	loot use flag fly boat zeppelin tram goto
-	buy destroy rare
+	buy destroy rare mail sort refresh sparkles swap
+	gavel grid shop forbid pencil backpack bag restock
+	anvil bags
 ]]
-local LARGE_NAMES = [[ map level dungeon ]]
-local ICONS_SIZE, CELL, CLEAR = 512, 64, 2
+local LARGE_NAMES = [[ map level dungeon mail sparkles check list shop search ]]
+local ICONS_WIDTH, ICONS_HEIGHT, CELL, CLEAR = 512, 1024, 64, 2
 local small, large, count = {}, {}, 0
 for name in ICON_NAMES:gmatch("%S+") do
 	small[name], count = { count % 8 * CELL + CLEAR, floor(count / 8) * CELL + CLEAR, CELL - 2 * CLEAR }, count + 1
 end
 count = 0
 for name in LARGE_NAMES:gmatch("%S+") do
-	large[name] = { count % 4 * 2 * CELL + 2 * CLEAR, (6 - floor(count / 4) * 2) * CELL + 2 * CLEAR, 2 * CELL - 4 * CLEAR }
+	large[name] = { count % 4 * 2 * CELL + 2 * CLEAR, ICONS_HEIGHT - (floor(count / 4) + 1) * 2 * CELL + 2 * CLEAR,
+		2 * CELL - 4 * CLEAR }
 	count = count + 1
 end
 local icons = MEDIA.."Icons" -- the sheet for the colours in use
@@ -66,8 +70,8 @@ end
 function Widget.SetIcon(texture, name, big)
 	local cell = big and large[name] or small[name]
 	texture:SetTexture(icons)
-	texture:SetTexCoord(cell[1] / ICONS_SIZE, (cell[1] + cell[3]) / ICONS_SIZE, cell[2] / ICONS_SIZE,
-		(cell[2] + cell[3]) / ICONS_SIZE)
+	texture:SetTexCoord(cell[1] / ICONS_WIDTH, (cell[1] + cell[3]) / ICONS_WIDTH, cell[2] / ICONS_HEIGHT,
+		(cell[2] + cell[3]) / ICONS_HEIGHT)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
