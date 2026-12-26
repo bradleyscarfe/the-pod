@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: The Example
+## Group: ThePod
 ## Dependencies: ThePod
 ## SavedVariables: ExampleDB
 Example.lua

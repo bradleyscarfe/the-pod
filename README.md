@@ -24,8 +24,11 @@ Each addon still saves its own settings. The Pod saves only the colours and the 
 In the `.toc`:
 
 ```
+## Group: ThePod
 ## Dependencies: ThePod
 ```
+
+The game then loads The Pod first, and lists the addon under it in the AddOns list.
 
 In its first file:
 
