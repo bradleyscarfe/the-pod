@@ -1,0 +1,45 @@
+## Interface: 16001
+## Title: The Pod
+## Notes: What The Interface Pod, The Quest Pod and The Item Pod share: their windows and controls, and one options menu for all of them. /pod opens it.
+## Author: Brad
+## Version: 0.1
+## SavedVariables: ThePodDB
+Core\Init.lua
+Core\Settings.lua
+Core\Addons.lua
+Core\Config.lua
+Core\Anim.lua
+Lib\Class.lua
+Lib\Util.lua
+Lib\Queue.lua
+Lib\Containers.lua
+Widgets\Widget.lua
+Widgets\Style.lua
+Widgets\Tooltip.lua
+Widgets\Button.lua
+Widgets\IconButton.lua
+Widgets\CheckBox.lua
+Widgets\Switch.lua
+Widgets\Slider.lua
+Widgets\Chips.lua
+Widgets\Field.lua
+Widgets\SearchBox.lua
+Widgets\TextBox.lua
+Widgets\ScrollBar.lua
+Widgets\Row.lua
+Widgets\Fold.lua
+Widgets\Items.lua
+Widgets\List.lua
+Widgets\Table.lua
+Widgets\Bar.lua
+Widgets\Menu.lua
+Widgets\Dropdown.lua
+Widgets\NavItem.lua
+Widgets\Dialog.lua
+Widgets\Window.lua
+Options\Pages.lua
+Options\Controls.lua
+Options\Column.lua
+Options\Lists.lua
+Options\Groups.lua
+Options\Window.lua
