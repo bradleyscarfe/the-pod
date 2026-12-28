@@ -2,17 +2,15 @@
 Settings: what the player chose for all of the addons at once (saved in ThePodDB), and help for the addons' own saved
 settings, which stay in each addon's own saved variables.
 
-	ThePod.GetTheme()                      -- "dark" or "light", for every window; a change needs the interface to reload
-	ThePod.SetTheme("light")
 	ThePod.HasMotion()                     -- whether things move and fade; ThePod.SetMotion(false)
-	ThePod.AdoptSettings({ theme = "light", motion = false })   -- what an addon had saved before The Pod kept it
+	ThePod.AdoptSettings({ motion = false })   -- what an addon had saved before The Pod kept it
 	ThePod.FillDefaults(saved, defaults)   -- adds what is missing, in tables inside it too; never replaces what is there
 ]]
 
 local FOLDER, Pod = ...
 local pairs, type = pairs, type
 
-local DEFAULTS = { theme = "dark", motion = true }
+local DEFAULTS = { motion = true }
 local db = {} -- only what the player changed
 
 function Pod.FillDefaults(saved, defaults)
@@ -36,14 +34,12 @@ local function Get(key)
 	return db[key]
 end
 
+-- There were light colours once. For an addon that still asks: it is always dark.
 function Pod.GetTheme()
-	return Get("theme")
+	return "dark"
 end
 
--- Saved now, and seen once the interface has loaded again: what is drawn keeps the colours it was made with.
-function Pod.SetTheme(theme)
-	db.theme = theme
-end
+function Pod.SetTheme() end
 
 function Pod.HasMotion()
 	return Get("motion")
@@ -61,7 +57,6 @@ function Pod.AdoptSettings(old)
 			db[key] = old[key]
 		end
 	end
-	Pod.Widget.SetTheme(Pod.GetTheme()) -- no window has been made yet
 end
 
 local function OnLoaded(event, name)
@@ -69,7 +64,7 @@ local function OnLoaded(event, name)
 		Pod.UnregisterEvent(event, OnLoaded)
 		ThePodDB = type(ThePodDB) == "table" and ThePodDB or {}
 		db = ThePodDB
-		Pod.Widget.SetTheme(Pod.GetTheme())
+		db.theme = nil -- the choice between dark and light, which is gone
 	end
 end
 Pod.RegisterEvent("ADDON_LOADED", OnLoaded)

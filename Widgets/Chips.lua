@@ -1,8 +1,8 @@
 --[[
 Chips: a few options side by side, one of them chosen.
 
-	local chips = Widget.Chips:New(row, { { value = "dark", text = "Dark" }, { value = "light", text = "Light" } }, function(value) ... end)
-	chips:SetValue("dark")   chips.value
+	local chips = Widget.Chips:New(row, { { value = "list", text = "List" }, { value = "grid", text = "Grid" } }, function(value) ... end)
+	chips:SetValue("list")   chips.value
 	chips:SetOptions(options)              -- others in their place
 
 A click only asks (onPick): the caller sets the value when it is so. chips.items has the buttons, in order; with other

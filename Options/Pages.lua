@@ -98,16 +98,8 @@ function Options.GetSettings(page)
 	return settings
 end
 
--- What the addons share, on a page of its own. The colours of what is drawn can't change, so another theme needs a reload.
+-- What the addons share, on a page of its own.
 Options.AddPage(Options.own, { key = "general", title = "General", icon = "general", settings = {
-	{ type = "choice", label = "Colours", note = "Dark or light, for every window. Reloads the interface.", chips = true,
-		values = { { "dark", "Dark" }, { "light", "Light" } }, get = Pod.GetTheme, set = function(theme)
-			Pod.Widget.Ask({ title = "Change to "..theme.."?", text = "The interface reloads, which takes a moment.", action = "Reload",
-				onAccept = function()
-					Pod.SetTheme(theme)
-					ReloadUI()
-				end })
-		end },
 	{ type = "toggle", label = "Animations", note = "Windows fade, and lists slide open and closed.", get = Pod.HasMotion, set = Pod.SetMotion },
 } })
 

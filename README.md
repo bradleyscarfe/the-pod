@@ -15,9 +15,9 @@ Without it, or with it switched off in the AddOns list, the game doesn't load th
 
 ## Options
 
-`/pod` opens the options of every addon in one window. Under **General** you choose dark or light colours and turn the animations off, for all of them at once. Each addon's own command (`/hud`, `/quest options`, `/item`) goes to its own part.
+`/pod` opens the options of every addon in one window. Under **General** you turn the animations off, for all of them at once. Each addon's own command (`/hud`, `/quest options`, `/item`) goes to its own part.
 
-Each addon still saves its own settings. The Pod saves only the colours and the animations, and takes over what you had chosen in an addon before.
+Each addon still saves its own settings. The Pod saves only whether things are animated, and takes over what you had chosen in an addon before.
 
 ## Joining, for an addon
 
@@ -63,12 +63,10 @@ MyAddon.OpenOptions()
 | `Options` | The options menu |
 | `Media` | Fonts and pictures. The pictures are white and get their colour in the game |
 
-Colours are read when something is made, so a change of theme needs a reload.
-
 ## Working on it
 
 - `lua5.1 tools/test/run.lua` runs The Pod and the example addon in a small stand-in for the game and checks them. The other addons' tests use the same stand-in, and expect this repository in a folder `the-pod` beside theirs, or where the variable `THE_POD` says.
-- `python3 tools/test/preview.py tools/test/options.lua out.png lines light` draws the options menu to look at without the game.
+- `python3 tools/test/preview.py tools/test/options.lua out.png lines` draws the options menu to look at without the game.
 - `python3 tools/media/make_look.py` draws the icons, corners and circles in `Media`.
 
 ## Credits

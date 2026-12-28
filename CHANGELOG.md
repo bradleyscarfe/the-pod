@@ -8,3 +8,4 @@ The first version. What The Interface Pod, The Quest One and The Item One each h
 - A button that loses something can be red. Deleting a group and removing a character in the options are.
 - Long lists scroll, fold and open with less work for the game.
 - Options: lists of items can stand two to a row, with bigger pictures that have the colour of the item's quality.
+- The light colours and their setting are gone: every window is dark, also for who had chosen light.

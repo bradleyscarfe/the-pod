@@ -97,7 +97,7 @@ end
 
 SlashCmdList.THEPOD()
 game.tick(0.5)
-check(ThePodOptions:IsVisible() and words("Colours") and words("Animations"), "/pod doesn't open The Pod's own page")
+check(ThePodOptions:IsVisible() and words("Animations") and not words("Colours"), "/pod doesn't open The Pod's own page")
 SlashCmdList.THEPOD()
 game.tick(0.5)
 check(not ThePodOptions:IsVisible(), "/pod doesn't close the menu")
@@ -358,12 +358,23 @@ check(picked == "back", "a handle does nothing")
 
 -- An addon's old choice is taken over, once, and one made here wins.
 local function adopt(old) return function() ThePod.AdoptSettings(old) end end
-start(nil, nil, adopt({ theme = "light", motion = false }))
-check(ThePod.GetTheme() == "light" and not ThePod.HasMotion() and ThePodDB.theme == "light", "an addon's old colours aren't taken over")
-start({ theme = "dark" }, nil, adopt({ theme = "light" }))
-check(ThePod.GetTheme() == "dark" and ThePod.HasMotion(), "an addon's old colours win over The Pod's")
-start(nil, nil, adopt({ theme = "dark", motion = true }))
+start(nil, nil, adopt({ motion = false }))
+check(not ThePod.HasMotion() and ThePodDB.motion == false, "an addon's old choice isn't taken over")
+start({ motion = true }, nil, adopt({ motion = false }))
+check(ThePod.HasMotion(), "an addon's old choice wins over The Pod's")
+start(nil, nil, adopt({ motion = true }))
 check(next(ThePodDB) == nil, "a default is saved")
+
+-- Light colours, saved here or by an addon, are dark now, and an addon that still asks for a theme gets dark.
+start({ theme = "light", motion = false }, nil, adopt({ theme = "light" }))
+check(ThePodDB.theme == nil and not ThePod.HasMotion(), "the old colours are still saved, or more than them is gone")
+ThePod.SetTheme("light")
+ThePod.Widget.SetTheme("light")
+local told = 0
+ThePod.Widget.OnTheme(function() told = told + 1 end)
+local surface = ThePod.Widget.COLORS.surface
+check(ThePod.GetTheme() == "dark" and ThePod.Widget.theme == "dark" and told == 1 and ThePodDB.theme == nil, "a theme isn't always dark")
+check(surface[1] == 15 / 255 and surface[2] == 27 / 255 and surface[3] == 40 / 255, "a window isn't dark")
 
 -- What an addon had saved stays as it is, and only what is missing is added.
 start(nil, { repair = false, stock = { { itemKey = "i:118", value = 1 } } })

@@ -35,9 +35,8 @@ Widget.WHITE = MEDIA.."White" -- a plain white square: tinted, it is any flat co
 Widget.DISC = MEDIA.."Disc"
 Widget.QUESTION_MARK = "Interface\\Icons\\INV_Misc_QuestionMark"
 
--- Media/Icons.tga, and IconsLight.tga for the light colours: cells of 64, 8 to a row and 16 rows, in the order of these
--- names. A new icon goes at the end, and into SOURCES in make_look.py. The large ones, for 40, take four cells each, from
--- the bottom up.
+-- Media/Icons.tga: cells of 64, 8 to a row and 16 rows, in the order of these names. A new icon goes at the end, and into
+-- SOURCES in make_look.py. The large ones, for 40, take four cells each, from the bottom up.
 -- Widget.SetIcon(texture, "map") shows one; tint it with Widget.SetColor.
 local ICON_NAMES = [[
 	general close plus skip replan search columns check
@@ -60,7 +59,7 @@ for name in LARGE_NAMES:gmatch("%S+") do
 		2 * CELL - 4 * CLEAR }
 	count = count + 1
 end
-local icons = MEDIA.."Icons" -- the sheet for the colours in use
+local ICONS = MEDIA.."Icons"
 
 function Widget.HasIcon(name)
 	return small[name] ~= nil
@@ -69,7 +68,7 @@ end
 -- big: the drawing for a size of 40.
 function Widget.SetIcon(texture, name, big)
 	local cell = big and large[name] or small[name]
-	texture:SetTexture(icons)
+	texture:SetTexture(ICONS)
 	texture:SetTexCoord(cell[1] / ICONS_WIDTH, (cell[1] + cell[3]) / ICONS_WIDTH, cell[2] / ICONS_HEIGHT,
 		(cell[2] + cell[3]) / ICONS_HEIGHT)
 end
@@ -89,9 +88,7 @@ Widget.ICON_SIZE, Widget.LARGE_ICON_SIZE = 20, 40
 Widget.SMALL_WIDTH, Widget.MEDIUM_WIDTH, Widget.LARGE_WIDTH, Widget.WINDOW_HEIGHT = 424, 624, 1080, 640
 
 ---------------------------------------------------------------------------------------------------------------------
--- Colours: Widget.COLORS.primary and so on, each { red, green, blue, alpha } from 0 to 1. Changing the theme changes
--- these same tables, so what holds on to one has the new colour; what is already drawn does not change with it. What is
--- worked out from a colour goes through Widget.OnTheme.
+-- Colours: Widget.COLORS.primary and so on, each { red, green, blue, alpha } from 0 to 1.
 ---------------------------------------------------------------------------------------------------------------------
 
 local OPACITY = Pod.Config.opacity
@@ -99,40 +96,27 @@ Widget.OPACITY = OPACITY
 local COLORS = { clear = { 0, 0, 0, 0 }, scrim = { 0, 0, 0, OPACITY.scrim }, white = { 1, 1, 1, 1 } }
 Widget.COLORS = COLORS
 Widget.QUALITY_COLORS = {}
-local onTheme = {}
 
-local function SetHex(colors, key, hex)
-	local color = colors[key] or { 0, 0, 0, 1 }
-	color[1], color[2], color[3] = tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255
-	colors[key] = color
+local function FromHex(hex)
+	return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, 1 }
 end
 
--- "dark" or "light", before any window is made: what is drawn keeps its colours until the interface is loaded again.
-function Widget.SetTheme(name)
-	local theme = Pod.Config.themes[name] and name or "dark"
-	Widget.theme = theme
-	icons = MEDIA..(theme == "light" and "IconsLight" or "Icons")
-	for key, value in pairs(Pod.Config.themes[theme]) do
-		if type(value) == "table" then
-			for number, hex in pairs(value) do
-				SetHex(Widget.QUALITY_COLORS, number, hex)
-			end
-		else
-			SetHex(COLORS, key, value)
+for key, value in pairs(Pod.Config.colors) do
+	if type(value) == "table" then
+		for number, hex in pairs(value) do
+			Widget.QUALITY_COLORS[number] = FromHex(hex)
 		end
-	end
-	for _, callback in ipairs(onTheme) do
-		callback()
+	else
+		COLORS[key] = FromHex(value)
 	end
 end
 
--- Runs fn now, and again whenever the theme is set.
+-- There were light colours once. For an addon that still asks: it is always dark, and never changes.
+Widget.theme = "dark"
+function Widget.SetTheme() end
 function Widget.OnTheme(fn)
-	onTheme[#onTheme + 1] = fn
 	fn()
 end
-
-Widget.SetTheme("dark")
 
 local function Mix(a, b, t)
 	return { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t,
@@ -185,10 +169,8 @@ for name, style in pairs(TEXT_STYLES) do
 	font:SetFont(MEDIA..FONTS..style[1]..".ttf", style[2], "")
 	font:SetShadowColor(0, 0, 0, 0)
 	font:SetShadowOffset(0, 0)
-	Widget.OnTheme(function()
-		local color = COLORS[style[4]]
-		font:SetTextColor(color[1], color[2], color[3])
-	end)
+	local color = COLORS[style[4]]
+	font:SetTextColor(color[1], color[2], color[3])
 end
 
 -- Text that runs on for several lines, a line's height apart as the design has it. The game leaves no room over the first

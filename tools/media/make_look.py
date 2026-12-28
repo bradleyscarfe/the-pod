@@ -1,8 +1,7 @@
 """Draws the widgets' pictures as 32-bit TGA files, white and tinted in game: Media.
-- Icons.tga and IconsLight.tga: every icon, for the dark and the light colours (light on dark looks thicker, so those are
-  thinned a little). Cells of 64, 8 to a row, each icon 60 square in the middle: 3 pixels to a unit at 20. The big ones,
-  shown at 40, take four cells each. Which icons, and in what order, is read from Widgets/Widget.lua (ICON_NAMES and
-  LARGE_NAMES); where each comes from is SOURCES below.
+- Icons.tga: every icon, thinned a little, because light on dark looks thicker. Cells of 64, 8 to a row, each icon 60
+  square in the middle: 3 pixels to a unit at 20. The big ones, shown at 40, take four cells each. Which icons, and in
+  what order, is read from Widgets/Widget.lua (ICON_NAMES and LARGE_NAMES); where each comes from is SOURCES below.
 - Corners.tga: the top left corner of a round shape, filled and as a 1 px outline, for every radius, 3 pixels to a unit.
 - Disc.tga, a filled circle, and White.tga.
 The icons are Google's Material Symbols (Sharp, outlined; icons/MaterialSymbolsSharp-icons.woff2 has only the ones the
@@ -36,6 +35,7 @@ SOURCES = {
     "backpack": 0xF19C, "bag": 0xF1CC, "restock": 0xF5A5, "anvil": "anvil", "bags": "bags",
 }
 CELL, EDGE = 64, 2  # a cell of the icon sheets, and what stays clear round an icon
+GRADE = -25  # how much thinner than usual the icons are
 SHEET_ROWS = 16  # as tall as ICONS_HEIGHT in Widget.lua
 
 
@@ -75,15 +75,14 @@ def icon(font, name, size):
 small, large = names("ICON_NAMES"), names("LARGE_NAMES")
 ROWS = -(-len(small) // 8)
 assert ROWS + 2 * -(-len(large) // 4) <= SHEET_ROWS, "the icons need a bigger sheet: here and ICONS_HEIGHT in Widget.lua"
-for picture, grade in (("Icons", -25), ("IconsLight", 0)):
-    sheet = Image.new("L", (8 * CELL, SHEET_ROWS * CELL), 0)
-    font = symbols(grade, 20)
-    for i, name in enumerate(small):
-        sheet.paste(icon(font, name, CELL - 2 * EDGE), (i % 8 * CELL + EDGE, i // 8 * CELL + EDGE))
-    font = symbols(grade, 40)
-    for i, name in enumerate(large):  # from the bottom up, so that new small ones have room
-        sheet.paste(icon(font, name, 2 * CELL - 4 * EDGE), (i % 4 * 2 * CELL + 2 * EDGE, (SHEET_ROWS - 2 - i // 4 * 2) * CELL + 2 * EDGE))
-    save(picture, sheet)
+sheet = Image.new("L", (8 * CELL, SHEET_ROWS * CELL), 0)
+font = symbols(GRADE, 20)
+for i, name in enumerate(small):
+    sheet.paste(icon(font, name, CELL - 2 * EDGE), (i % 8 * CELL + EDGE, i // 8 * CELL + EDGE))
+font = symbols(GRADE, 40)
+for i, name in enumerate(large):  # from the bottom up, so that new small ones have room
+    sheet.paste(icon(font, name, 2 * CELL - 4 * EDGE), (i % 4 * 2 * CELL + 2 * EDGE, (SHEET_ROWS - 2 - i // 4 * 2) * CELL + 2 * EDGE))
+save("Icons", sheet)
 
 # The corners: a cell of 64 for each radius, filled ones above, outlines under them. The shape runs on past the corner, so
 # its cut edges stay sharp.
