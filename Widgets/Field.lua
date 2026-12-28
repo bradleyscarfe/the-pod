@@ -1,5 +1,5 @@
 --[[
-Field: the look of what takes a choice or text: 32 tall, filled, and with a ring of 2 while it is in use. A Dropdown, an
+Field: the look of what takes a choice or text: 32 tall, filled, and with a ring of 2 while it is in use. A Dropdown, a
 SearchBox and a TextBox have it.
 
 	Widget.AddField(frame)

@@ -9,7 +9,7 @@ that adds one; at the right the chosen group's name, its fields as settings, and
 		deleteText = "Its items stay in your bags.", -- said when it asks whether to delete one
 		actions = { { label, run = function(group) end, shown = function(group) end }, ... },   -- more buttons beside Rename (optional)
 		fields = { ... },                            -- settings as on a page (Pages.lua) with a key each, but no get or set:
-		get = function(group, key) end,              --   what was typed for a text, number or formula (nil: the hint shows)
+		get = function(group, key) end,              --   what was typed for a text or number (nil: the hint shows)
 		value = function(group, key) end,            --   what is used, for the others
 		set = function(group, key, value) end,       --   a field's shown and changed get the group too
 		items = function(group) end, addItem = function(group, text) end, removeItem = function(group, itemKey) end,

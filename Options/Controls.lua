@@ -5,7 +5,6 @@ that shows the setting's value, and (a switch) what a click on the whole line do
 ]]
 
 local _, Pod = ...
-local type = type
 local Widget = Pod.Widget
 local Options = Pod.Options
 

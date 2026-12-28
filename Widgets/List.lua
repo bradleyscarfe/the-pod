@@ -170,6 +170,9 @@ function List:MaxOffset()
 			local all = 0
 			for at, entry in ipairs(shown) do
 				all = all + Gap(self, entry, shown[at - 1]) + Height(self, entry)
+				if all > room then -- it scrolls: how much longer it is doesn't matter
+					break
+				end
 			end
 			if all <= room then
 				return 0
@@ -183,6 +186,9 @@ end
 
 function List:SetEntries(entries, emptyText, emptyNote, emptyIcon)
 	self.entries = entries
+	if self.fold then
+		self.fold.full = nil
+	end
 	Unfolded(self)
 	self.offset = min(self.offset, self:MaxOffset())
 	if emptyText then
@@ -192,20 +198,26 @@ function List:SetEntries(entries, emptyText, emptyNote, emptyIcon)
 	self:Update()
 end
 
+-- How tall the lines of the group that folds are together.
+local function FoldHeight(list)
+	local shown, current, full = list.visible, nil, 0
+	for i, entry in ipairs(shown) do
+		if entry.header then
+			current = FoldKey(entry)
+		elseif current == list.fold.key then
+			full = full + Gap(list, entry, shown[i - 1]) + Height(list, entry)
+		end
+	end
+	return full
+end
+
 function List:Update()
 	local opts, shown, room = self.opts, self.visible, self.room
 	local y, rowCount, headingCount = 0, 0, 0
 	-- a folding group (self.fold): its lines show only above the cut, which moves up as p goes from 0 (open) to 1
-	local fold, group, foldFull, foldStart, foldY = self.fold, nil, 0, nil, nil
-	if fold then
-		local current
-		for i, entry in ipairs(shown) do
-			if entry.header then
-				current = FoldKey(entry)
-			elseif current == fold.key then
-				foldFull = foldFull + Gap(self, entry, shown[i - 1]) + Height(self, entry)
-			end
-		end
+	local fold, group, foldStart, foldY = self.fold, nil, nil, nil
+	if fold and not fold.full then -- once for the whole animation, unless the entries change under it
+		fold.full = FoldHeight(self)
 	end
 	for i = self.offset + 1, #shown do
 		local entry = shown[i]
@@ -223,7 +235,7 @@ function List:Update()
 			foldStart = nil
 		end
 		local top = (folding and foldY or y) + gap
-		local cut = folding and foldStart + foldFull * (1 - fold.p)
+		local cut = folding and foldStart + fold.full * (1 - fold.p)
 		local hidden = folding and top + height > cut + 0.5
 		if not hidden and top >= room then
 			break
