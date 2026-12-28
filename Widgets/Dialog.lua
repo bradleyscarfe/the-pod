@@ -1,7 +1,7 @@
 --[[
 Dialog: one question over everything, the rest of the screen dimmed behind it. Escape, or a click beside it, is Cancel.
 
-	Widget.Ask({ title = "Change to light?", text = "The interface reloads, which takes a moment.", action = "Reload",
+	Widget.Ask({ title = "Delete Herbs?", text = "Its items go with it.", action = "Delete", danger = true,
 		onAccept = function() ... end })
 	Widget.Ask({ title = "Add group", input = { hint = "Group name", text = "" }, action = "Add", onAccept = function(text) ... end })
 	Widget.Ask({ title = "Buy how many?", input = { kind = "number", text = "5", name = "Quantity", max = 20 }, action = "Buy",
